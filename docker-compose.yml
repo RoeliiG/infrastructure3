@@ -1,34 +1,77 @@
-name: rg-infra3
+# Infrastructure 3 - retake project
+# Roel Gjura - ACS201
+# Bring up with:  docker compose up -d --build
+# Domain:         https://rg-infra3.duckdns.org  (DuckDNS A-record -> 127.0.0.1)
 
+name: rg-infra3         
 services:
   rg-caddy:
-    build: ./caddy
+    build: ./caddy       
     image: rg-caddy:latest
     container_name: rg-caddy
     restart: unless-stopped
+
     ports:
-      - "80:80"
-      - "443:443"
+      - "80:80"         
+      - "443:443"        
+
     environment:
       DOMAIN: ${DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL}
-      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN}
-      ZEROSSL_EAB_KID: ${ZEROSSL_EAB_KID}
-      ZEROSSL_EAB_HMAC: ${ZEROSSL_EAB_HMAC}
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN}         
+      ZEROSSL_EAB_KID: ${ZEROSSL_EAB_KID}      
+      ZEROSSL_EAB_HMAC: ${ZEROSSL_EAB_HMAC}    
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:Z
-      - ./landing:/srv/landing:ro,Z
-      - rg-caddy-data:/data
-      - rg-caddy-config:/config
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:Z   # :Z relabels for SELinux (AlmaLinux is
+      - ./landing:/srv/landing:ro,Z                # enforcing); ignored on non-SELinux hosts
+      - rg-caddy-data:/data                        # ISSUED CERTIFICATES + ACME account key live
+                                                   # here - without it every restart re-issues
+                                                   # and we hit the CA rate limit
+      - rg-caddy-config:/config                    
+
     networks:
-      - rg-edge
+      - rg-edge         
+                         
+
+  # Database - one database per application.
+  rg-postgres:
+    image: postgres:17-alpine     #alpine keeps the image small 
+    container_name: rg-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${APP_DB}        
+      SHIORI_DB: ${SHIORI_DB}       # read by our init script to create the second database
+
+    volumes:
+      - rg-pgdata:/var/lib/postgresql/data          
+      - ./db/init:/docker-entrypoint-initdb.d:ro,Z  
+
+    networks:
+      - rg-data          
+
+    healthcheck:         
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  #   rg-shiori   - reused third-party app, served at /reader
+  #   rg-app      - own application, served at /<path>
+  # Both join rg-edge AND rg-data, acting as the bridge between the two segments.
 
 networks:
   rg-edge:
-    name: rg-edge
-
+    name: rg-edge      # proxy <-> applications
+  rg-data:
+    name: rg-data      # applications <-> database
+                      
 volumes:
   rg-caddy-data:
     name: rg-caddy-data
   rg-caddy-config:
     name: rg-caddy-config
+  rg-pgdata:
+    name: rg-pgdata
