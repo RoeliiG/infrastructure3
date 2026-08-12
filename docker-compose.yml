@@ -1,0 +1,34 @@
+name: rg-infra3
+
+services:
+  rg-caddy:
+    build: ./caddy
+    image: rg-caddy:latest
+    container_name: rg-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN}
+      ZEROSSL_EAB_KID: ${ZEROSSL_EAB_KID}
+      ZEROSSL_EAB_HMAC: ${ZEROSSL_EAB_HMAC}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:Z
+      - ./landing:/srv/landing:ro,Z
+      - rg-caddy-data:/data
+      - rg-caddy-config:/config
+    networks:
+      - rg-edge
+
+networks:
+  rg-edge:
+    name: rg-edge
+
+volumes:
+  rg-caddy-data:
+    name: rg-caddy-data
+  rg-caddy-config:
+    name: rg-caddy-config
