@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>BelRoy's</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+</head>
+<body class="bg-dark text-light">
+<div class="container py-5">
+    <h1 class="mb-4">BelRoy's</h1>
+
+    <div th:each="d : ${drinks}" class="border-bottom border-secondary py-3">
+        <div class="d-flex justify-content-between">
+            <strong th:text="${d.name}">Name</strong>
+            <span th:text="'€ ' + ${d.menuPrice}">0.00</span>
+        </div>
+        <div class="text-secondary small" th:text="${d.description}"></div>
+    </div>
+</div>
+</body>
+</html>
