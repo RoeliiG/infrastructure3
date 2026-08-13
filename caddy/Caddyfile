@@ -9,6 +9,12 @@
 }
 
 {$DOMAIN} {
-	root * /srv/landing
-	file_server
+	handle_path /reader/* {
+		reverse_proxy rg-shiori:8080
+	}
+
+	handle {
+		root * /srv/landing
+		file_server
+	}
 }

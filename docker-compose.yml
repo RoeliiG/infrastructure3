@@ -31,6 +31,25 @@ services:
 
     networks:
       - rg-edge         
+
+
+  rg-shiori:
+    image: ghcr.io/go-shiori/shiori:latest
+    container_name: rg-shiori
+    restart: unless-stopped
+    environment:
+      SHIORI_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@rg-postgres:5432/${SHIORI_DB}?sslmode=disable
+      SHIORI_HTTP_ROOT_PATH: /reader/
+      SHIORI_HTTP_SECRET_KEY: ${SHIORI_SECRET}
+      SHIORI_DIR: /shiori-data
+    volumes:
+      - rg-shiori-data:/shiori-data
+    networks:
+      - rg-edge
+      - rg-data
+    depends_on:
+      rg-postgres:
+        condition: service_healthy
                          
 
   # Database - one database per application.
@@ -75,3 +94,5 @@ volumes:
     name: rg-caddy-config
   rg-pgdata:
     name: rg-pgdata
+  rg-shiori-data:
+    name: rg-shiori-data
