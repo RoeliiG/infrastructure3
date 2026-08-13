@@ -17,13 +17,14 @@ public class Bottle {
     @NotBlank
     private String spirit;         
 
+    @NotNull
     @Positive
-    private int volumeMl;          
+    private Integer volumeMl;
 
+    @NotNull
     @Positive
     private BigDecimal purchasePrice;
 
-    /** the basis of every drink calculation */
     public BigDecimal costPerMl() {
         return purchasePrice.divide(BigDecimal.valueOf(volumeMl), 6, java.math.RoundingMode.HALF_UP);
     }
@@ -52,11 +53,11 @@ public class Bottle {
         this.spirit = spirit;
     }
 
-    public int getVolumeMl() {
+    public Integer getVolumeMl() {
         return volumeMl;
     }
 
-    public void setVolumeMl(int volumeMl) {
+    public void setVolumeMl(Integer volumeMl) {
         this.volumeMl = volumeMl;
     }
 

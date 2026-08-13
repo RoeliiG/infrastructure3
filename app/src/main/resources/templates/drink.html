@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
+
+<head th:replace="~{fragments/layout :: head('Spec')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: topbar('drinks')}"></header>
+
+<main class="container bel-page">
+
+    <p class="bel-back"><a th:href="@{/drinks}">Back to drinks</a></p>
+
+    <div class="row g-5">
+
+        <div class="col-lg-8" th:with="cost=${drink.costPerServe()}, pct=${drink.pourCostPercent()}, margin=${drink.grossMargin()}">
+            <h1 class="bel-h1" th:text="${drink.name}">Negroni</h1>
+            <p class="bel-sub" th:if="${drink.description}" th:text="${drink.description}">Bitter, stirred.</p>
+
+            <dl class="bel-figures">
+                <div>
+                    <dt>Cost per serve</dt>
+                    <dd th:text="'&euro; ' + ${#numbers.formatDecimal(cost, 1, 'POINT', 2, 'POINT')}">&euro; 2.57</dd>
+                </div>
+                <div>
+                    <dt>Menu price</dt>
+                    <dd th:text="'&euro; ' + ${#numbers.formatDecimal(drink.menuPrice, 1, 'POINT', 2, 'POINT')}">&euro; 12.00</dd>
+                </div>
+                <div>
+                    <dt>Gross margin</dt>
+                    <dd th:text="'&euro; ' + ${#numbers.formatDecimal(margin, 1, 'POINT', 2, 'POINT')}">&euro; 9.43</dd>
+                </div>
+                <div>
+                    <dt>Pour cost</dt>
+                    <dd class="bel-pourcost"
+                        th:classappend="${drink.overPourCost} ? 'is-over'"
+                        th:text="${#numbers.formatDecimal(pct, 1, 'POINT', 1, 'POINT')} + '%'">21.4%</dd>
+                </div>
+            </dl>
+
+            <p class="bel-warn" th:if="${drink.overPourCost}" th:text="#{drink.pourCost.over}">
+                Pour cost is over target.
+            </p>
+
+            <h2 class="bel-label mt-4">The build</h2>
+
+            <div class="bel-empty mt-3" th:if="${#lists.isEmpty(drink.ingredients)}">
+                Nothing poured yet. Add the base spirit first.
+            </div>
+
+            <table class="bel-sheet mt-3" th:unless="${#lists.isEmpty(drink.ingredients)}">
+                <thead>
+                <tr>
+                    <th scope="col">Pour</th>
+                    <th scope="col" class="bel-num">Amount</th>
+                    <th scope="col" class="bel-num">Cost</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ing : ${drink.ingredients}">
+                    <td class="bel-name">
+                        <span th:text="${ing.bottle.name}">Campari</span>
+                        <span class="bel-rowmeta" th:text="${ing.bottle.spirit}">Bitter</span>
+                    </td>
+                    <td class="bel-num bel-derived"><span th:text="${ing.pourMl}">30</span> ml</td>
+                    <td class="bel-num" th:text="'&euro; ' + ${#numbers.formatDecimal(ing.cost(), 1, 'POINT', 2, 'POINT')}">&euro; 0.74</td>
+                    <td class="bel-num">
+                        <form method="post" th:action="@{/drinks/{id}/ingredients/{ingId}/delete(id=${drink.id},ingId=${ing.id})}">
+                            <button type="submit" class="bel-remove"
+                                    th:aria-label="'Remove ' + ${ing.bottle.name}">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <td class="bel-name">Total</td>
+                    <td class="bel-num bel-derived"></td>
+                    <td class="bel-num" th:text="'&euro; ' + ${#numbers.formatDecimal(cost, 1, 'POINT', 2, 'POINT')}">&euro; 2.57</td>
+                    <td></td>
+                </tr>
+                </tfoot>
+            </table>
+
+            <form method="post" class="bel-danger-zone"
+                  th:action="@{/drinks/{id}/delete(id=${drink.id})}"
+                  onsubmit="return confirm('Delete this drink and its build?');">
+                <button type="submit" class="bel-remove">Delete this drink</button>
+            </form>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="bel-panel bel-sticky">
+                <div class="bel-panel-head">
+                    <h2 class="bel-label">Add a pour</h2>
+                </div>
+
+                <form method="post" th:action="@{/drinks/{id}/ingredients(id=${drink.id})}" th:object="${pour}">
+
+                    <div class="bel-field">
+                        <label for="bottleId">Bottle</label>
+                        <select id="bottleId" class="bel-input"
+                                th:field="*{bottleId}"
+                                th:classappend="${#fields.hasErrors('bottleId')} ? 'is-invalid'">
+                            <option value="">Choose a bottle</option>
+                            <option th:each="b : ${bottles}"
+                                    th:value="${b.id}"
+                                    th:text="${b.spirit} + ' - ' + ${b.name}">Gin - Beefeater</option>
+                        </select>
+                        <span class="bel-error" th:if="${#fields.hasErrors('bottleId')}" th:errors="*{bottleId}"></span>
+                    </div>
+
+                    <div class="bel-field">
+                        <label for="pourMl">Pour (ml)</label>
+                        <input type="number" id="pourMl" class="bel-input" min="1" step="1"
+                               th:field="*{pourMl}"
+                               th:classappend="${#fields.hasErrors('pourMl')} ? 'is-invalid'"
+                               placeholder="30">
+                        <span class="bel-error" th:if="${#fields.hasErrors('pourMl')}" th:errors="*{pourMl}"></span>
+                    </div>
+
+                    <button type="submit" class="bel-btn mt-2">Add pour</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

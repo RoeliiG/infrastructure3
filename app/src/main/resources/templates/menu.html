@@ -1,21 +1,57 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <title>BelRoy's</title>
-    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
-</head>
-<body class="bg-dark text-light">
-<div class="container py-5">
-    <h1 class="mb-4">BelRoy's</h1>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
 
-    <div th:each="d : ${drinks}" class="border-bottom border-secondary py-3">
-        <div class="d-flex justify-content-between">
-            <strong th:text="${d.name}">Name</strong>
-            <span th:text="'€ ' + ${d.menuPrice}">0.00</span>
-        </div>
-        <div class="text-secondary small" th:text="${d.description}"></div>
-    </div>
+<head th:replace="~{fragments/layout :: head('Menu')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: topbar('menu')}"></header>
+
+<!-- Outside .container so it runs edge to edge. -->
+<div class="bel-hero">
+    <img th:src="@{/images/back-bar.png}" width="1132" height="321" fetchpriority="high"
+         alt="The lit back bar at BelRoy's, shelves of bottles behind the counter">
 </div>
+
+<main class="container bel-page">
+
+    <div class="bel-menu-head">
+        <h1>Cocktails</h1>
+        <p class="bel-menu-note">Stirred, shaken and bottle-aged in Antwerp.</p>
+    </div>
+
+    <!-- Plain links, so the choice lives in the URL and survives a reload. -->
+    <nav class="bel-filter" th:if="${!#lists.isEmpty(spirits)}" aria-label="Filter by spirit">
+        <a class="bel-chip" th:href="@{/}" th:classappend="${#strings.isEmpty(selected)} ? 'is-on'">All</a>
+        <a class="bel-chip" th:each="s : ${spirits}"
+           th:href="@{/(spirit=${s})}"
+           th:classappend="${#strings.equalsIgnoreCase(selected, s)} ? 'is-on'"
+           th:text="${s}">Gin</a>
+    </nav>
+
+    <div class="bel-empty mt-4" th:if="${#lists.isEmpty(drinks)}">
+        Nothing on the list under this category yet.
+    </div>
+
+    <ul class="bel-menu" th:unless="${#lists.isEmpty(drinks)}">
+        <li class="bel-menu-item" th:each="d : ${drinks}">
+
+            <p class="bel-menu-lead">
+                <span class="bel-menu-name" th:text="${d.name}">Aviation</span>
+                <span class="bel-leader" aria-hidden="true"></span>
+                <span class="bel-menu-price"
+                      th:text="'&euro; ' + ${#numbers.formatDecimal(d.menuPrice, 1, 'POINT', 2, 'POINT')}">&euro; 15.00</span>
+            </p>
+
+            <p class="bel-menu-build" th:if="${!#lists.isEmpty(d.ingredients)}">
+                <span th:each="ing,iter : ${d.ingredients}">
+                    <span th:text="${ing.bottle.name}">BelRoy's London Dry Gin</span><span
+                          class="bel-pipe" th:if="${!iter.last}">|</span>
+                </span>
+            </p>
+
+            <p class="bel-menu-desc" th:if="${d.description}" th:text="${d.description}">Floral and sharp.</p>
+        </li>
+    </ul>
+</main>
 </body>
 </html>

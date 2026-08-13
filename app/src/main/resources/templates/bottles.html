@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
+
+<head th:replace="~{fragments/layout :: head('Back bar')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: topbar('bottles')}"></header>
+
+<main class="container bel-page">
+
+    <div class="bel-note bel-note-bad" th:if="${error}" th:text="${error}" role="alert"></div>
+
+    <div class="row g-5">
+
+        <div class="col-lg-8">
+            <h1 class="bel-h1">Back bar</h1>
+            <p class="bel-sub">
+                <span th:text="${#maps.size(byCategory)}">0</span> categories on the shelf.
+                Purchase price sets the cost of every pour.
+            </p>
+
+            <div class="bel-empty mt-4" th:if="${byCategory.isEmpty()}">
+                No bottles yet. Add the first one from the panel on the right &mdash;
+                a drink cannot be costed until its spirits are priced.
+            </div>
+
+            <table class="bel-sheet mt-4" th:unless="${byCategory.isEmpty()}">
+                <thead>
+                <tr>
+                    <th scope="col">Bottle</th>
+                    <th scope="col" class="bel-num d-none d-md-table-cell">Volume</th>
+                    <th scope="col" class="bel-num">Purchase</th>
+                    <th scope="col" class="bel-num">Cost / ml</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+
+                <tbody th:each="category : ${byCategory}">
+                <tr class="bel-catrow">
+                    <th colspan="5" scope="colgroup" th:text="${category.key}">GIN</th>
+                </tr>
+                <tr th:each="bottle : ${category.value}">
+                    <td class="bel-name">
+                        <span th:text="${bottle.name}">Beefeater</span>
+                        <span class="bel-rowmeta d-md-none">
+                            <span th:text="${bottle.volumeMl}">700</span> ml
+                        </span>
+                    </td>
+                    <td class="bel-num bel-derived d-none d-md-table-cell">
+                        <span th:text="${bottle.volumeMl}">700</span> ml
+                    </td>
+                    <td class="bel-num">
+                        &euro; <span th:text="${#numbers.formatDecimal(bottle.purchasePrice, 1, 'POINT', 2, 'POINT')}">18.40</span>
+                    </td>
+                    <td class="bel-num bel-derived">
+                        &euro; <span th:text="${#numbers.formatDecimal(bottle.costPerMl(), 1, 'POINT', 4, 'POINT')}">0.0263</span>
+                    </td>
+                    <td class="bel-num">
+                        <form method="post"
+                              th:action="@{/bottles/{id}/delete(id=${bottle.id})}"
+                              onsubmit="return confirm('Remove this bottle from the back bar?');">
+                            <button type="submit" class="bel-remove"
+                                    th:aria-label="'Remove ' + ${bottle.name}">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="bel-panel bel-sticky">
+                <div class="bel-panel-head">
+                    <h2 class="bel-label">Add a bottle</h2>
+                </div>
+
+                <form method="post" th:action="@{/bottles}" th:object="${bottle}">
+
+                    <div class="bel-field">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" class="bel-input"
+                               th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                               placeholder="Tanqueray No. Ten" autocomplete="off">
+                        <span class="bel-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="bel-field">
+                        <label for="spirit">Category</label>
+                        <!-- Keeps "Gin" and "gin" from becoming two sections. -->
+                        <input type="text" id="spirit" class="bel-input" list="spirits"
+                               th:field="*{spirit}"
+                               th:classappend="${#fields.hasErrors('spirit')} ? 'is-invalid'"
+                               placeholder="Gin" autocomplete="off">
+                        <datalist id="spirits">
+                            <option th:each="s : ${byCategory.keySet()}" th:value="${s}"></option>
+                        </datalist>
+                        <span class="bel-error" th:if="${#fields.hasErrors('spirit')}" th:errors="*{spirit}"></span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-6 bel-field">
+                            <label for="volumeMl">Volume (ml)</label>
+                            <input type="number" id="volumeMl" class="bel-input" min="1" step="1"
+                                   th:field="*{volumeMl}"
+                                   th:classappend="${#fields.hasErrors('volumeMl')} ? 'is-invalid'"
+                                   placeholder="700">
+                            <span class="bel-error" th:if="${#fields.hasErrors('volumeMl')}" th:errors="*{volumeMl}"></span>
+                        </div>
+
+                        <div class="col-6 bel-field">
+                            <label for="purchasePrice">Price (&euro;)</label>
+                            <input type="number" id="purchasePrice" class="bel-input" min="0.01" step="0.01"
+                                   th:field="*{purchasePrice}"
+                                   th:classappend="${#fields.hasErrors('purchasePrice')} ? 'is-invalid'"
+                                   placeholder="24.00">
+                            <span class="bel-error" th:if="${#fields.hasErrors('purchasePrice')}" th:errors="*{purchasePrice}"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="bel-btn mt-2">Add bottle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

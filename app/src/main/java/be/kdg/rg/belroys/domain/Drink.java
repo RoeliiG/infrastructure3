@@ -18,11 +18,40 @@ public class Drink {
 
     private String description;
 
+    @NotNull
     @Positive
     private BigDecimal menuPrice;
 
     @OneToMany(mappedBy = "drink", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DrinkIngredient> ingredients = new ArrayList<>();
+
+    /** Both sides of the relationship are set here; the cascade saves the new row with the drink. */
+    public void addIngredient(Bottle bottle, int pourMl) {
+        DrinkIngredient ingredient = new DrinkIngredient();
+        ingredient.setDrink(this);
+        ingredient.setBottle(bottle);
+        ingredient.setPourMl(pourMl);
+        ingredients.add(ingredient);
+    }
+
+    /** orphanRemoval = true on the mapping is what turns this list removal into a DELETE. */
+    public void removeIngredient(Long ingredientId) {
+        ingredients.removeIf(ingredient -> ingredientId.equals(ingredient.getId()));
+    }
+
+    /** What the liquid costs as a percentage of what the guest pays. */
+    public BigDecimal pourCostPercent() {
+        if (menuPrice == null || menuPrice.signum() == 0) return BigDecimal.ZERO;
+        return costPerServe()
+                .divide(menuPrice, 4, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100));
+    }
+
+    /** What is left of the menu price after the liquid. */
+    public BigDecimal grossMargin() {
+        if (menuPrice == null) return BigDecimal.ZERO;
+        return menuPrice.subtract(costPerServe());
+    }
 
     public BigDecimal costPerServe() {
         return ingredients.stream()

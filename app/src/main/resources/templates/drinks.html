@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
+
+<head th:replace="~{fragments/layout :: head('Drinks')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: topbar('drinks')}"></header>
+
+<main class="container bel-page">
+    <div class="row g-5">
+
+        <div class="col-lg-8">
+            <h1 class="bel-h1">Drinks</h1>
+            <p class="bel-sub">
+                <span th:text="${#lists.size(drinks)}">0</span> specs on the list.
+                Open one to build it and watch the pour cost move.
+            </p>
+
+            <div class="bel-empty mt-4" th:if="${#lists.isEmpty(drinks)}">
+                No drinks yet. Name one on the right, then add its pours.
+            </div>
+
+            <ul class="bel-specs" th:unless="${#lists.isEmpty(drinks)}">
+                <li class="bel-spec" th:each="d : ${drinks}" th:with="pct=${d.pourCostPercent()}">
+                    <div class="bel-spec-line">
+                        <a class="bel-spec-name" th:href="@{/drinks/{id}(id=${d.id})}" th:text="${d.name}">Negroni</a>
+                        <span class="bel-spec-build">
+                            <span class="bel-pipe">|</span>
+                            <span th:if="${#lists.isEmpty(d.ingredients)}">not built yet</span>
+                            <span th:each="ing,iter : ${d.ingredients}">
+                                <span th:text="${ing.bottle.name}">Campari</span><span
+                                      class="bel-pipe" th:unless="${iter.last}">|</span>
+                            </span>
+                        </span>
+                    </div>
+
+                    <div class="bel-spec-figures">
+                        <span class="bel-num" th:text="'&euro; ' + ${#numbers.formatDecimal(d.menuPrice, 1, 'POINT', 2, 'POINT')}">&euro; 12.00</span>
+                        <span class="bel-num bel-pourcost"
+                              th:classappend="${d.overPourCost} ? 'is-over'"
+                              th:text="${#numbers.formatDecimal(pct, 1, 'POINT', 1, 'POINT')} + '%'">21.4%</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="bel-panel bel-sticky">
+                <div class="bel-panel-head">
+                    <h2 class="bel-label">Name a drink</h2>
+                </div>
+
+                <form method="post" th:action="@{/drinks}" th:object="${drink}">
+
+                    <div class="bel-field">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" class="bel-input"
+                               th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                               placeholder="Negroni" autocomplete="off">
+                        <span class="bel-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="bel-field">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" class="bel-input"
+                               th:field="*{description}"
+                               placeholder="Bitter, stirred, orange twist" autocomplete="off">
+                    </div>
+
+                    <div class="bel-field">
+                        <label for="menuPrice">Menu price (&euro;)</label>
+                        <input type="number" id="menuPrice" class="bel-input" min="0.01" step="0.01"
+                               th:field="*{menuPrice}"
+                               th:classappend="${#fields.hasErrors('menuPrice')} ? 'is-invalid'"
+                               placeholder="14.00">
+                        <span class="bel-error" th:if="${#fields.hasErrors('menuPrice')}" th:errors="*{menuPrice}"></span>
+                    </div>
+
+                    <button type="submit" class="bel-btn mt-2">Name it</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

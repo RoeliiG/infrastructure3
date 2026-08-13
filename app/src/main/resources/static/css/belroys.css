@@ -1,0 +1,590 @@
+/* The tokens marked below are copied verbatim from the live BelRoy's theme
+   (https://www.belroys.com, Drupal /themes/custom/belroys), so the staff tool
+   and the public site share one identity. 
+*/
+
+:root {
+    /* ===== FROM THE BELROY'S THEME (verbatim) ===== */
+    --font-heading: "Taviraj", serif;
+    --font-regular: "DM Sans", arial, "Helvetica Neue", helvetica, sans-serif;
+
+    --font-size-xs:   .8125rem;
+    --font-size-s:    1rem;
+    --font-size-m:    1.125rem;
+    --font-size-l:    1.5625rem;
+    --font-size-xl:   2.1875rem;
+    --font-size-menu: 1.375rem;
+
+    --font-weight-normal:   400;
+    --font-weight-medium:   500;
+    --font-weight-semibold: 600;
+    --font-weight-bold:     700;
+    --font-weight-black:    800;
+
+    --color-primary:      #cb9e35;              /* gold  */
+    --color-secondary:    #0d1d2c;              /* navy  */
+    --color-secondary-85: rgba(13, 29, 44, .85);
+    --color-secondary-95: rgba(13, 29, 44, .95);
+    --color-input:        #21303e;
+    --color-black:        #000;
+    --color-white:        #fff;
+    --color-white-50:     hsla(0, 0%, 100%, .5);
+    --color-grey:         #999;
+
+    --b: 1.25rem;                               /* base spacing unit */
+    --narrow: 58.75rem;
+    --wide:   88.75rem;
+    --max:  103.75rem;
+    /* ===== END BELROY'S THEME ===== */
+
+    /* Additions: the marketing site has no data tables or validation errors. */
+    --color-hairline:  rgba(255, 255, 255, .13);   /* white at low alpha */
+    --color-hairline-soft: rgba(255, 255, 255, .07);
+    --color-primary-15: rgba(203, 158, 53, .15);   /* gold, for focus rings */
+    /* The site's error red #e32700 is 3.1:1 on navy and fails as text; lightened to 5.5:1. */
+    --color-error:      #e32700;
+    --color-error-text: #f4795f;
+}
+
+/* Re-point Bootstrap's dark theme at the BelRoy's tokens. */
+[data-bs-theme="dark"] {
+    --bs-body-bg:          var(--color-secondary);
+    --bs-body-color:       var(--color-white);
+    --bs-emphasis-color:   var(--color-white);
+    --bs-secondary-color:  var(--color-grey);
+    --bs-border-color:     var(--color-hairline);
+}
+
+/* --- Base ----------------------------------------------------------------- */
+
+html { scroll-behavior: smooth; }
+
+body {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+    font: var(--font-size-m) var(--font-regular);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Taviraj 400, h1/h2 uppercase - the public site's own rule. */
+h1, h2, h3, h4, h5, h6 {
+    color: inherit;
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.3;
+    margin-top: 0;
+    margin-bottom: .8em;
+}
+h1, h2 { font-size: var(--font-size-xl); text-transform: uppercase; }
+h3     { font-size: var(--font-size-l); font-weight: var(--font-weight-semibold); }
+
+a { color: inherit; text-decoration: underline; }
+
+/* Browser surfaces we did not draw still carry the identity. */
+::selection { background: var(--color-primary); color: var(--color-secondary); }
+input, textarea, select { caret-color: var(--color-primary); }
+* { scrollbar-color: var(--color-input) var(--color-secondary); scrollbar-width: thin; }
+
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* --- Shell ---------------------------------------------------------------- */
+
+.bel-topbar {
+    border-bottom: 1px solid var(--color-hairline);
+    background: var(--color-secondary);
+}
+
+.bel-topbar-inner {
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--b) * 1.6);
+    padding: var(--b) 0;
+    flex-wrap: wrap;
+}
+
+.bel-mark {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-menu);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    text-decoration: none;
+    white-space: nowrap;
+    line-height: 1;
+}
+.bel-mark:hover { color: var(--color-white); }
+
+.bel-nav { display: flex; gap: calc(var(--b) * 1.4); margin-left: auto; }
+
+.bel-nav a {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-s);
+    text-transform: uppercase;
+    color: var(--color-white-50);
+    text-decoration: none;
+    padding-bottom: .25rem;
+    border-bottom: 2px solid transparent;
+    transition: all .15s ease-in-out;
+}
+.bel-nav a:hover { color: var(--color-white); }
+.bel-nav a.is-current { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+
+.bel-page { padding: calc(var(--b) * 2) 0 calc(var(--b) * 3); }
+
+/* --- Type ----------------------------------------------------------------- */
+
+.bel-h1 { margin-bottom: .25em; }
+
+.bel-sub {
+    color: var(--color-grey);
+    font-size: var(--font-size-s);
+    margin: 0 0 var(--b);
+    max-width: 46ch;
+}
+
+/* The site's device for section titles. */
+.bel-label {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-s);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-white);
+    margin: 0;
+}
+
+/* --- Sheet (data tables) -------------------------------------------------- */
+
+.bel-sheet { width: 100%; border-collapse: collapse; }
+
+.bel-sheet thead th {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-grey);
+    padding: 0 0 .6rem;
+    border-bottom: 1px solid var(--color-hairline);
+}
+
+/* The site's 18px body is right for prose and too loose for a dense sheet. */
+.bel-sheet td {
+    font-size: var(--font-size-s);
+    padding: .7rem 0;
+    border-bottom: 1px solid var(--color-hairline-soft);
+}
+.bel-sheet tbody tr:hover td { background: var(--color-input); }
+
+.bel-catrow th {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-s);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    padding: calc(var(--b) * 1.5) 0 .5rem;
+    border-bottom: 1px solid var(--color-hairline);
+}
+.bel-sheet tbody:first-of-type .bel-catrow th { padding-top: .5rem; }
+
+.bel-name { font-weight: var(--font-weight-medium); }
+
+/* Decimal under decimal down the whole sheet. */
+.bel-num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+/* Same specificity as the thead/td rules above, or their padding shorthand wins. */
+.bel-sheet th.bel-num,
+.bel-sheet td.bel-num { padding-left: 1.25rem; }
+
+.bel-derived { color: var(--color-grey); }
+
+.bel-rowmeta {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--color-grey);
+    font-variant-numeric: tabular-nums;
+    margin-top: .15rem;
+}
+
+/* --- Panel (forms) -------------------------------------------------------- */
+
+.bel-panel {
+    background: var(--color-input);
+    border: 1px solid var(--color-hairline);
+    padding: calc(var(--b) * 1.2);
+}
+
+.bel-panel-head {
+    padding-bottom: .8rem;
+    margin-bottom: var(--b);
+    border-bottom: 1px solid var(--color-hairline);
+}
+
+.bel-field { margin-bottom: var(--b); }
+
+.bel-field label {
+    display: block;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-grey);
+    margin-bottom: .35rem;
+}
+
+.bel-input {
+    width: 100%;
+    background: var(--color-secondary);
+    border: 1px solid var(--color-hairline);
+    color: var(--color-white);
+    font-family: var(--font-regular);
+    font-size: var(--font-size-s);
+    padding: .5rem .7rem;
+    transition: all .15s ease-in-out;
+}
+.bel-input::placeholder { color: var(--color-white-50); }
+.bel-input:hover { border-color: var(--color-white-50); }
+.bel-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-15);
+}
+.bel-input.is-invalid { border-color: var(--color-error); }
+
+/* Spinner arrows removed: one-cent clicks are not how a price gets entered. */
+.bel-input[type="number"] {
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+.bel-input[type="number"]::-webkit-outer-spin-button,
+.bel-input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.bel-error {
+    display: block;
+    color: var(--color-error-text);
+    font-size: var(--font-size-xs);
+    margin-top: .3rem;
+}
+
+/* The site's button, copied rather than reinterpreted. */
+.bel-btn {
+    display: inline-block;
+    width: 100%;
+    background-color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    border-radius: 5.625rem;
+    color: var(--color-secondary);
+    cursor: pointer;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-s);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.5;
+    padding: .3125rem 2.5rem;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all .15s ease-in-out;
+}
+.bel-btn:hover, .bel-btn:focus {
+    background-color: var(--color-white);
+    border-color: var(--color-white);
+    color: var(--color-primary);
+}
+.bel-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.bel-remove {
+    background: none;
+    border: none;
+    padding: .15rem .3rem;
+    color: var(--color-white-50);
+    font-family: var(--font-regular);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    cursor: pointer;
+    transition: color .15s ease-in-out;
+}
+.bel-remove:hover { color: var(--color-error-text); }
+
+/* --- Notices -------------------------------------------------------------- */
+
+.bel-note {
+    border: 1px solid var(--color-hairline);
+    background: var(--color-input);
+    padding: .7rem .9rem;
+    font-size: var(--font-size-s);
+    margin-bottom: var(--b);
+}
+.bel-note-bad { border-color: var(--color-error); color: var(--color-error-text); }
+
+.bel-empty {
+    border: 1px dashed var(--color-hairline);
+    padding: calc(var(--b) * 2) var(--b);
+    text-align: center;
+    color: var(--color-grey);
+    font-size: var(--font-size-s);
+}
+
+@media (min-width: 992px) {
+    .bel-sticky { position: sticky; top: var(--b); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+/* --- Spec list (drinks) ---
+   BelRoy's prints its menu as "Name | ingredient | ingredient". The staff list
+   reuses that build line. */
+
+.bel-specs { list-style: none; margin: 0; padding: 0; }
+
+.bel-spec {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--b);
+    flex-wrap: wrap;
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--color-hairline-soft);
+}
+.bel-spec:first-child { border-top: 1px solid var(--color-hairline); }
+
+.bel-spec-line { flex: 1 1 20rem; min-width: 0; }
+
+.bel-spec-name {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-l);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-white);
+    text-decoration: none;
+    line-height: 1.2;
+}
+.bel-spec-name:hover { color: var(--color-primary); text-decoration: underline; }
+
+.bel-spec-build {
+    font-size: var(--font-size-s);
+    color: var(--color-grey);
+}
+
+/* The separator is the motif, so it carries the gold. */
+.bel-pipe { color: var(--color-primary); padding: 0 .15rem; }
+
+.bel-spec-figures {
+    display: flex;
+    align-items: baseline;
+    gap: var(--b);
+    flex: 0 0 auto;
+}
+
+/* Only the exception is coloured; a healthy pour cost stays quiet. */
+.bel-pourcost { color: var(--color-grey); }
+.bel-pourcost.is-over { color: var(--color-error-text); font-weight: var(--font-weight-medium); }
+
+/* --- Figures (the four numbers on a spec sheet) --------------------------- */
+
+.bel-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--b);
+    margin: 0 0 var(--b);
+    padding: var(--b) 0;
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+}
+.bel-figures dt {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
+    color: var(--color-grey);
+    margin-bottom: .2rem;
+}
+.bel-figures dd {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-l);
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+}
+
+.bel-warn {
+    color: var(--color-error-text);
+    font-size: var(--font-size-s);
+    margin-bottom: var(--b);
+}
+
+.bel-back { font-size: var(--font-size-s); margin-bottom: var(--b); }
+.bel-back a { color: var(--color-grey); }
+.bel-back a:hover { color: var(--color-primary); }
+
+.bel-danger-zone {
+    margin-top: calc(var(--b) * 2);
+    padding-top: var(--b);
+    border-top: 1px solid var(--color-hairline-soft);
+}
+
+select.bel-input {
+    appearance: none;
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23cb9e35' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .6rem center;
+    background-size: 1rem;
+    padding-right: 2.2rem;
+}
+select.bel-input option { background: var(--color-secondary); color: var(--color-white); }
+
+.bel-sheet tfoot td {
+    border-bottom: none;
+    border-top: 1px solid var(--color-hairline);
+    font-weight: var(--font-weight-medium);
+}
+
+
+/* --- Guest menu ---
+   The staff pages are a dense tool; this page is the printed menu. */
+
+/* The gradient is the rule the public site uses under its own header images. */
+.bel-hero {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+}
+.bel-hero img {
+    width: 100%;
+    height: clamp(9rem, 22vw, 20rem);
+    object-fit: cover;
+    object-position: center 55%;
+}
+.bel-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 55%;
+    background: linear-gradient(180deg, rgba(13, 29, 44, 0), var(--color-secondary));
+    pointer-events: none;
+}
+
+.bel-menu-head {
+    text-align: center;
+    max-width: var(--narrow);
+    margin: 0 auto calc(var(--b) * 1.6);
+}
+.bel-menu-head h1 { font-size: 2.5rem; margin-bottom: .25em; }
+
+.bel-menu-note {
+    font-style: italic;
+    color: var(--color-white-50);
+    font-size: var(--font-size-s);
+    margin: 0;
+}
+
+.bel-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem;
+    margin-bottom: calc(var(--b) * 2);
+}
+
+/* Borrows the site's pill radius; outlined until it is the active choice. */
+.bel-chip {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--color-grey);
+    text-decoration: none;
+    border: 1px solid var(--color-hairline);
+    border-radius: 5.625rem;
+    padding: .25rem 1rem;
+    transition: all .15s ease-in-out;
+}
+.bel-chip:hover { color: var(--color-white); border-color: var(--color-white-50); }
+.bel-chip.is-on {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-secondary);
+}
+
+.bel-menu {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 62rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--b) * 3);
+    row-gap: calc(var(--b) * 1.6);
+}
+
+.bel-menu-item { min-width: 0; }
+
+/* The leader is a flexible rule taking whatever width is left. */
+.bel-menu-lead {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    margin: 0 0 .2rem;
+}
+
+.bel-menu-name {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-m);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bel-leader {
+    flex: 1 1 auto;
+    /* The hairline token is too faint to read as dots at 1px. */
+    border-bottom: 1px dotted rgba(255, 255, 255, .3);
+    transform: translateY(-.25em);
+    min-width: 1.5rem;
+}
+
+.bel-menu-price {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-m);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.bel-menu-build {
+    font-size: .875rem;
+    color: var(--color-grey);
+    margin: 0;
+}
+/* No whitespace around the separators in the markup, so spacing comes from here. */
+.bel-menu-build .bel-pipe { margin: 0 .35rem; padding: 0; }
+
+.bel-menu-desc {
+    font-size: .875rem;
+    color: var(--color-white-50);
+    font-style: italic;
+    margin: .25rem 0 0;
+}
+
+@media (max-width: 767.98px) {
+    .bel-topbar-inner { gap: .75rem; }
+    .bel-nav { margin-left: 0; gap: var(--b); }
+    .bel-page { padding: var(--b) 0 calc(var(--b) * 2); }
+    .bel-h1  { font-size: var(--font-size-l); }
+    .container { padding-left: 1rem; padding-right: 1rem; }
+    .bel-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bel-spec-figures { width: 100%; justify-content: space-between; }
+    .bel-menu-head h1 { font-size: 1.9rem; }
+    .bel-menu { grid-template-columns: minmax(0, 1fr); row-gap: var(--b); }
+}
