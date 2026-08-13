@@ -10,6 +10,9 @@ import java.util.List;
 @Entity
 public class Drink {
 
+    /** Above this, a drink is priced too low or built too generously. */
+    public static final int POUR_COST_TARGET = 25;
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -59,11 +62,8 @@ public class Drink {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public BigDecimal marginPercent() {
-        if (menuPrice == null || menuPrice.signum() == 0) return BigDecimal.ZERO;
-        return menuPrice.subtract(costPerServe())
-                .divide(menuPrice, 4, RoundingMode.HALF_UP)
-                .multiply(BigDecimal.valueOf(100));
+    public boolean isOverPourCost() {
+        return pourCostPercent().compareTo(BigDecimal.valueOf(POUR_COST_TARGET)) > 0;
     }
 
     public Long getId() {

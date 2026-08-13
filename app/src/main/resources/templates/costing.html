@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
+
+<head th:replace="~{fragments/layout :: head('Costing')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: topbar('costing')}"></header>
+
+<main class="container bel-page">
+
+    <h1 class="bel-h1">Costing</h1>
+    <p class="bel-sub">
+        Every drink, one row each. Pour cost over
+        <span th:text="${target}">25</span>%
+        is marked, raise the price or shorten a pour.
+    </p>
+
+    <div class="bel-empty mt-4" th:if="${#lists.isEmpty(drinks)}">
+        No drinks costed yet. Build one from the drinks page first.
+    </div>
+
+    <table class="bel-sheet mt-4" th:unless="${#lists.isEmpty(drinks)}">
+        <thead>
+        <tr>
+            <th scope="col">Drink</th>
+            <th scope="col" class="bel-num">Cost / serve</th>
+            <th scope="col" class="bel-num">Menu price</th>
+            <th scope="col" class="bel-num">Gross margin</th>
+            <th scope="col" class="bel-num">Pour cost</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${drinks}"
+            th:with="cost=${d.costPerServe()}, margin=${d.grossMargin()}, pct=${d.pourCostPercent()}">
+            <td class="bel-name">
+                <a th:href="@{/drinks/{id}(id=${d.id})}" th:text="${d.name}">Negroni</a>
+            </td>
+            <td class="bel-num bel-derived" th:text="'&euro; ' + ${#numbers.formatDecimal(cost, 1, 'POINT', 2, 'POINT')}">&euro; 2.04</td>
+            <td class="bel-num" th:text="'&euro; ' + ${#numbers.formatDecimal(d.menuPrice, 1, 'POINT', 2, 'POINT')}">&euro; 13.00</td>
+            <td class="bel-num" th:text="'&euro; ' + ${#numbers.formatDecimal(margin, 1, 'POINT', 2, 'POINT')}">&euro; 10.96</td>
+            <td class="bel-num bel-pourcost"
+                th:classappend="${d.overPourCost} ? 'is-over'"
+                th:text="${#numbers.formatDecimal(pct, 1, 'POINT', 1, 'POINT')} + '%'">15.7%</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

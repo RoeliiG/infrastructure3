@@ -1,3 +1,102 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>rg-infra3</title></head>
-<body><h1>Roel Gjura - Infrastructure 3</h1></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Roel Gjura, ACS201 — Infrastructure 3 project, Karel de Grote Hogeschool.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231e1e1e'/><rect x='4' y='3' width='8' height='10' fill='%23cfcfcf'/></svg>">
+<title>Roel Gjura — Infrastructure 3</title>
+<style>
+:root{
+  --bg:#1e1e1e;      /* terminal ground */
+  --green:#26a269;   /* prompt               */
+  --blue:#729fcf;    /* directories = links  */
+  --text:#cfcfcf;    /* command output       */
+  --dim:#8b8b8b;     /* descriptions         */
+  --rule:#333333;
+  color-scheme:dark;
+}
+
+::selection{ background:var(--blue); color:var(--bg); }
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0; padding:9vh 6vw; background:var(--bg); color:var(--text);
+  font:16px/1.75 ui-monospace,"Cascadia Mono","Consolas","DejaVu Sans Mono",monospace;
+  -webkit-text-size-adjust:100%;
+  min-height:100vh; display:grid; align-content:center;
+}
+
+main{ max-width:72ch; margin:0 auto; width:100%; }
+
+/* a shell transcript: green prompt, white command, plain output */
+.prompt{ color:var(--text); margin:0; }
+.prompt::before{ content:"roel@localhost:~$ "; color:var(--green); }
+.out{ margin:0 0 1.9rem; }
+h1{ font:inherit; font-weight:700; letter-spacing:-0.01em; }
+
+/* the two applications, as an `ls -l` listing: directories are blue */
+.row{
+  display:grid; grid-template-columns:2ch 11ch 10ch 1fr; align-items:baseline;
+  column-gap:1ch; padding:.85rem 1ch; margin:0 -1ch;
+  color:inherit; text-decoration:none;
+}
+.row::before{ content:"\25B8"; opacity:0; }
+.row + .row{ border-top:1px solid var(--rule); }
+.perm{ color:var(--dim); }
+.name{ color:var(--blue); font-weight:700; }
+.desc{ color:var(--dim); }
+
+/* selected line, the way a TUI highlights one */
+.row:hover, .row:focus-visible{ background:var(--blue); color:var(--bg); outline:none; }
+.row:hover::before, .row:focus-visible::before{ opacity:1; }
+.row:hover .perm, .row:hover .desc, .row:hover .name,
+.row:focus-visible .perm, .row:focus-visible .desc, .row:focus-visible .name{ color:inherit; }
+.row:focus-visible{ outline:2px solid var(--text); outline-offset:3px; }
+
+.tail{ margin:2.4rem 0 0; color:var(--dim); }
+.cursor{
+  display:inline-block; width:1ch; height:1.05em; background:var(--text);
+  vertical-align:-.18em; animation:blink 1.2s step-end infinite;
+}
+@keyframes blink{ 0%,62%{ opacity:1; } 63%,100%{ opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .cursor{ animation:none; } }
+
+@media (max-width:640px){
+  body{ padding:6vh 6vw; font-size:15px; }
+  .row{ grid-template-columns:2ch 1fr; row-gap:.15rem; }
+  .perm{ display:none; }
+  .desc{ grid-column:2; }
+}
+</style>
+</head>
+<body>
+<main>
+
+  <p class="prompt">whoami</p>
+  <h1 class="out">roel.gjura - ACS201</h1>
+
+  <p class="prompt">cat course.txt</p>
+  <p class="out">Infrastructure 3 &middot; Karel de Grote Hogeschool</p>
+
+  <p class="prompt">ls -l /srv/www</p>
+
+  <a class="row" href="/menu/">
+    <span class="perm">drwxr-xr-x</span>
+    <span class="name">menu/</span>
+    <span class="desc">Cocktail costing - ingredient cost per serving</span>
+  </a>
+
+  <a class="row" href="/reader/">
+    <span class="perm">drwxr-xr-x</span>
+    <span class="name">reader/</span>
+    <span class="desc">Bookmark manager - self-hosted read-it-later</span>
+  </a>
+
+  <p class="tail"># served by Caddy &middot; file_server</p>
+  <p class="prompt"><span class="cursor"></span></p>
+
+</main>
+</body>
+</html>
