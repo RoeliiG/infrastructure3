@@ -5,6 +5,10 @@
 
 name: rg-infra3         
 services:
+
+  #---------------
+  # Reverse proxy - Caddy
+  #---------------
   rg-caddy:
     build: ./caddy       
     image: rg-caddy:latest
@@ -32,7 +36,9 @@ services:
     networks:
       - rg-edge         
 
-
+  #----------------------------------------------------
+  # Applications
+  #----------------------------------------------------
   rg-shiori:
     image: ghcr.io/go-shiori/shiori:latest
     container_name: rg-shiori
@@ -50,8 +56,26 @@ services:
     depends_on:
       rg-postgres:
         condition: service_healthy
-                         
 
+
+  rg-belroys:
+    build: ./app
+    image: rg-belroys:latest
+    container_name: rg-belroys
+    restart: unless-stopped
+    environment:
+      DB_HOST: rg-postgres
+      DB_NAME: ${APP_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - rg-edge
+      - rg-data
+    depends_on:
+      rg-postgres:
+        condition: service_healthy
+
+  #------------------------------------------------------------------                    
   # Database - one database per application.
   rg-postgres:
     image: postgres:17-alpine     #alpine keeps the image small 

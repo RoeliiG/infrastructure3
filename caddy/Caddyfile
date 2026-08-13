@@ -1,18 +1,39 @@
 {
 	email {$ACME_EMAIL}
+
+	# ZeroSSL 
 	acme_ca https://acme.zerossl.com/v2/DV90
+
 	acme_eab {
 		key_id {$ZEROSSL_EAB_KID}
 		mac_key {$ZEROSSL_EAB_HMAC}
 	}
+
+	# The domain resolves to 127.0.0.1, so a CA can never
+	# reach this host for HTTP-01 validation. Caddy proves ownership by
+	# writing a TXT record through the DuckDNS API instead. This also makes
+	# renewal fully automatic 
 	acme_dns duckdns {$DUCKDNS_TOKEN}
 }
 
 {$DOMAIN} {
+	# Redirects so the apps work without a trailing slash too
+	redir /reader /reader/
+	redir /menu /menu/
+
+
+	# Shiori writes /reader/ into its <base href> (SHIORI_HTTP_ROOT_PATH)
 	handle_path /reader/* {
 		reverse_proxy rg-shiori:8080
 	}
 
+	# Own app: BelRoy's cocktails
+	handle /menu/* {
+		reverse_proxy rg-belroys:8080
+	}
+
+	# Landing page 
+	# Catch-all: anything not matched above is served from disk.
 	handle {
 		root * /srv/landing
 		file_server

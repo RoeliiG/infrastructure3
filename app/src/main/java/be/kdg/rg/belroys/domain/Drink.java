@@ -1,3 +1,12 @@
+package be.kdg.rg.belroys.domain;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 public class Drink {
 
@@ -26,5 +35,45 @@ public class Drink {
         return menuPrice.subtract(costPerServe())
                 .divide(menuPrice, 4, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100));
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public BigDecimal getMenuPrice() {
+        return menuPrice;
+    }
+
+    public void setMenuPrice(BigDecimal menuPrice) {
+        this.menuPrice = menuPrice;
+    }
+
+    public List<DrinkIngredient> getIngredients() {
+        return ingredients;
+    }
+
+    public void setIngredients(List<DrinkIngredient> ingredients) {
+        this.ingredients = ingredients;
     }
 }
