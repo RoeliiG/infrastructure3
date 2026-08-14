@@ -3,7 +3,9 @@ package be.kdg.rg.belroys.config;
 import be.kdg.rg.belroys.service.MenuItem;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
+import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.interceptor.CacheErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -21,7 +23,7 @@ import java.util.List;
  */
 @Configuration
 @EnableCaching
-public class CacheConfig {
+public class CacheConfig implements CachingConfigurer {
 
     public static final String MENU_CACHE = "guestMenu";
     public static final String SPIRITS_CACHE = "menuSpirits";
@@ -71,5 +73,19 @@ public class CacheConfig {
 
     private JavaType listOf(Class<?> element) {
         return TYPES.constructCollectionType(List.class, element);
+    }
+
+    /*
+     * Spring's default handler rethrows, so a Redis outage would turn the guest
+     * menu into a 500. This one logs and returns, and Spring then falls through
+     * to the repository.
+     *
+     * It has to be handed over by implementing CachingConfigurer. Declaring a
+     * CacheErrorHandler as a plain @Bean compiles and starts, but the cache
+     * interceptor never picks it up and the default behaviour stays in place.
+     */
+    @Override
+    public CacheErrorHandler errorHandler() {
+        return new LoggingCacheErrorHandler();
     }
 }
