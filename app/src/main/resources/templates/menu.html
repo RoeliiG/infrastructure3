@@ -42,9 +42,9 @@
                       th:text="'&euro; ' + ${#numbers.formatDecimal(d.menuPrice, 1, 'POINT', 2, 'POINT')}">&euro; 15.00</span>
             </p>
 
-            <p class="bel-menu-build" th:if="${!#lists.isEmpty(d.ingredients)}">
-                <span th:each="ing,iter : ${d.ingredients}">
-                    <span th:text="${ing.bottle.name}">BelRoy's London Dry Gin</span><span
+            <p class="bel-menu-build" th:if="${!#lists.isEmpty(d.pours)}">
+                <span th:each="pour,iter : ${d.pours}">
+                    <span th:text="${pour}">BelRoy's London Dry Gin</span><span
                           class="bel-pipe" th:if="${!iter.last}">|</span>
                 </span>
             </p>

@@ -5,6 +5,7 @@ import be.kdg.rg.belroys.domain.Drink;
 import be.kdg.rg.belroys.repository.BottleRepository;
 import be.kdg.rg.belroys.repository.DrinkRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -30,6 +31,12 @@ public class DataInitializer implements CommandLineRunner {
         this.drinks = drinks;
     }
 
+    /*
+     * Redis is a separate container with its own lifecycle. If the database is
+     * ever recreated while Redis keeps running, the cache would still hold the
+     * previous menu, so the seeder clears it on the way in.
+     */
+    @CacheEvict(cacheNames = {CacheConfig.MENU_CACHE, CacheConfig.SPIRITS_CACHE}, allEntries = true)
     @Override
     public void run(String... args) {
         if (bottles.count() > 0 || drinks.count() > 0) {

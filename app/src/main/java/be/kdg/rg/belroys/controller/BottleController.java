@@ -3,6 +3,7 @@ package be.kdg.rg.belroys.controller;
 import be.kdg.rg.belroys.domain.Bottle;
 import be.kdg.rg.belroys.repository.BottleRepository;
 import be.kdg.rg.belroys.repository.DrinkRepository;
+import be.kdg.rg.belroys.service.MenuService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,10 +26,12 @@ public class BottleController {
 
     private final BottleRepository bottles;
     private final DrinkRepository drinks;
+    private final MenuService menu;
 
-    public BottleController(BottleRepository bottles, DrinkRepository drinks) {
+    public BottleController(BottleRepository bottles, DrinkRepository drinks, MenuService menu) {
         this.bottles = bottles;
         this.drinks = drinks;
+        this.menu = menu;
     }
 
     @GetMapping
@@ -50,7 +53,7 @@ public class BottleController {
             return "bottles";
         }
 
-        bottles.save(bottle);
+        menu.saveBottle(bottle);
         return "redirect:/bottles";
     }
 
@@ -63,7 +66,7 @@ public class BottleController {
             return "redirect:/bottles";
         }
 
-        bottles.deleteById(id);
+        menu.deleteBottle(id);
         return "redirect:/bottles";
     }
 

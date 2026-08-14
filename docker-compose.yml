@@ -1,44 +1,34 @@
-# Infrastructure 3 - retake project
-# Roel Gjura - ACS201
-# Bring up with:  docker compose up -d --build
-# Domain:         https://rg-infra3.duckdns.org  (DuckDNS A-record -> 127.0.0.1)
+# Infrastructure 3 - retake project | Roel Gjura - ACS201
+# docker compose up -d --build   |   https://rg-infra3.duckdns.org
 
-name: rg-infra3         
+name: rg-infra3
+
 services:
 
-  #---------------
-  # Reverse proxy - Caddy
-  #---------------
+  # Reverse proxy - the only container reachable from outside the host.
   rg-caddy:
-    build: ./caddy       
+    build: ./caddy                 # xcaddy build with the caddy-dns/duckdns module
     image: rg-caddy:latest
     container_name: rg-caddy
     restart: unless-stopped
-
     ports:
-      - "80:80"         
-      - "443:443"        
-
+      - "80:80"
+      - "443:443"
     environment:
       DOMAIN: ${DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL}
-      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN}         
-      ZEROSSL_EAB_KID: ${ZEROSSL_EAB_KID}      
-      ZEROSSL_EAB_HMAC: ${ZEROSSL_EAB_HMAC}    
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN}
+      ZEROSSL_EAB_KID: ${ZEROSSL_EAB_KID}
+      ZEROSSL_EAB_HMAC: ${ZEROSSL_EAB_HMAC}
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:Z   # :Z relabels for SELinux (AlmaLinux is
-      - ./landing:/srv/landing:ro,Z                # enforcing); ignored on non-SELinux hosts
-      - rg-caddy-data:/data                        # ISSUED CERTIFICATES + ACME account key live
-                                                   # here - without it every restart re-issues
-                                                   # and we hit the CA rate limit
-      - rg-caddy-config:/config                    
-
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:Z   # :Z = SELinux relabel
+      - ./landing:/srv/landing:ro,Z
+      - rg-caddy-data:/data                        # certificates + ACME account
+      - rg-caddy-config:/config
     networks:
-      - rg-edge         
+      - rg-edge                    # not on rg-data: no route to the database
 
-  #----------------------------------------------------
-  # Applications
-  #----------------------------------------------------
+  # Reused third-party app, served at /reader/
   rg-shiori:
     image: ghcr.io/go-shiori/shiori:latest
     container_name: rg-shiori
@@ -57,7 +47,7 @@ services:
       rg-postgres:
         condition: service_healthy
 
-
+  # Own application, served at /menu/
   rg-belroys:
     build: ./app
     image: rg-belroys:latest
@@ -68,49 +58,60 @@ services:
       DB_NAME: ${APP_DB}
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: rg-redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     networks:
       - rg-edge
       - rg-data
     depends_on:
       rg-postgres:
         condition: service_healthy
+      rg-redis:
+        condition: service_healthy
 
-  #------------------------------------------------------------------                    
-  # Database - one database per application.
+  # Database, one database per application
   rg-postgres:
-    image: postgres:17-alpine     #alpine keeps the image small 
+    image: postgres:17-alpine
     container_name: rg-postgres
     restart: unless-stopped
-
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${APP_DB}        
-      SHIORI_DB: ${SHIORI_DB}       # read by our init script to create the second database
-
+      POSTGRES_DB: ${APP_DB}
+      SHIORI_DB: ${SHIORI_DB}     # read by the init script
     volumes:
-      - rg-pgdata:/var/lib/postgresql/data          
-      - ./db/init:/docker-entrypoint-initdb.d:ro,Z  
-
+      - rg-pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro,Z   # runs only on an empty data dir
     networks:
-      - rg-data          
-
-    healthcheck:         
+      - rg-data
+    healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  #   rg-shiori   - reused third-party app, served at /reader
-  #   rg-app      - own application, served at /<path>
-  # Both join rg-edge AND rg-data, acting as the bridge between the two segments.
+  # Menu cache. No volume, --save "" - deliberately ephemeral.
+  rg-redis:
+    image: redis:7-alpine
+    container_name: rg-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--save", ""]
+    networks:
+      - rg-data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
+# Segmentation: Docker networks are isolated by default, so a compromised
+# proxy has no path to Postgres or Redis.
 networks:
   rg-edge:
-    name: rg-edge      # proxy <-> applications
+    name: rg-edge                  # proxy <-> applications
   rg-data:
-    name: rg-data      # applications <-> database
-                      
+    name: rg-data                  # applications <-> database and cache
+
 volumes:
   rg-caddy-data:
     name: rg-caddy-data
